@@ -4,6 +4,10 @@ import time
 
 import yaml
 
+import tlsfix
+
+tlsfix.apply()
+
 from auth_watch import AuthWatcher
 from integrity import IntegrityWatcher
 from notify import Notifier
