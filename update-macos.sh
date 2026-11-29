@@ -5,6 +5,7 @@
 #   sudo /opt/sentinel/update-macos.sh              最新版へ更新
 #   sudo /opt/sentinel/update-macos.sh --version v0.1.15
 #   sudo /opt/sentinel/update-macos.sh --enable-auto  あわせて自動更新(6時間ごと)をconfig.yamlに有効化
+#   --no-open  更新後にフルディスクアクセスの設定画面とFinderを開かない
 # 初回は: curl -fsSL https://raw.githubusercontent.com/hit1023/sentinel/main/update-macos.sh | sudo bash
 set -euo pipefail
 
@@ -14,11 +15,13 @@ CONFIG="/etc/sentinel/config.yaml"
 LABEL="com.hit1023.sentinel-agent"
 VERSION="latest"
 ENABLE_AUTO=false
+OPEN_FDA=true
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --version) VERSION="$2"; shift 2 ;;
     --enable-auto) ENABLE_AUTO=true; shift ;;
+    --no-open) OPEN_FDA=false; shift ;;
     *) echo "不明な引数: $1" >&2; exit 2 ;;
   esac
 done
@@ -58,4 +61,9 @@ fi
 
 launchctl kickstart -k "system/${LABEL}"
 echo "✅ ${TAG} に更新して再起動しました。ログ: tail -f /var/log/sentinel/agent.log"
-echo "   フルディスクアクセスが外れた場合は、システム設定 > プライバシーとセキュリティで /opt/sentinel/sentinel-agent を付け直してください。"
+echo "   フルディスクアクセスが外れた場合は、設定画面の「+」か一覧へ /opt/sentinel/sentinel-agent をドラッグして付け直してください。"
+if [ "$OPEN_FDA" = true ] && [ -n "${SUDO_USER:-}" ]; then
+  # /optは隠しフォルダなのでFinderで選択状態にし、フルディスクアクセスの設定画面も開く（ログインユーザーとして）
+  sudo -u "$SUDO_USER" open -R "$BIN" 2>/dev/null || true
+  sudo -u "$SUDO_USER" open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" 2>/dev/null || true
+fi
