@@ -41,7 +41,7 @@ curl -fsSL "$(url_of "$ASSET")" -o "$TMP/$ASSET"
 curl -fsSL "$(url_of "$ASSET.sha256")" -o "$TMP/$ASSET.sha256"
 EXPECTED="$(awk '{print $1}' "$TMP/$ASSET.sha256")"
 ACTUAL="$(shasum -a 256 "$TMP/$ASSET" | awk '{print $1}')"
-[ "$EXPECTED" = "$ACTUAL" ] || { echo "❌ SHA256不一致（期待 $EXPECTED / 実際 $ACTUAL）" >&2; exit 1; }
+[ "$EXPECTED" = "$ACTUAL" ] || { echo "❌ SHA256不一致（期待 $EXPECTED / 実際 ${ACTUAL}）" >&2; exit 1; }
 tar -xzf "$TMP/$ASSET" -C "$TMP" sentinel-agent
 
 # 同一パス・同一inodeのまま中身だけ置き換える（フルディスクアクセスの許可がパスに紐づくため、
@@ -53,7 +53,7 @@ xattr -d com.apple.quarantine "$BIN" 2>/dev/null || true
 
 if [ "$ENABLE_AUTO" = true ] && ! grep -q '^updater:' "$CONFIG"; then
   printf '\nupdater:\n  enabled: true\n  check_interval_seconds: 21600\n  auto_apply: true\n  github_repo: "%s"\n' "$REPO" >> "$CONFIG"
-  echo "✅ 自動更新を有効化しました（$CONFIG）"
+  echo "✅ 自動更新を有効化しました（${CONFIG}）"
 fi
 
 launchctl kickstart -k "system/${LABEL}"
