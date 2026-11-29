@@ -28,7 +28,8 @@ def _sha256(path, chunk_size=65536):
 # config.yamlに書くとインストーラーが上書きしない既存ホストへ反映されないため、コード側に持つ
 # /etc/alternatives/* はupdate-alternativesが管理するリンクで、参照先コマンド(xz等)の
 # パッケージ更新のたびにハッシュが変わる（unattended-upgrade直後の誤検知を実測確認済み）。
-BUILTIN_EXCLUDE_PATTERNS = ("*/etc/ld.so.cache", "*/etc/alternatives/*")
+# /etc/cups/certs/* はcupsdが起動・ジョブごとに作り直すローカル認証用の一時トークン。
+BUILTIN_EXCLUDE_PATTERNS = ("*/etc/ld.so.cache", "*/etc/alternatives/*", "*/etc/cups/certs/*")
 
 
 class IntegrityWatcher:

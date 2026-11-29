@@ -19,6 +19,9 @@ class IntegrityExcludes(unittest.TestCase):
         self.assertTrue(w._is_excluded("/var/x.log"))
         self.assertTrue(w._is_excluded("/etc/alternatives/lzcat"))
         self.assertTrue(w._is_excluded("/hostfs/etc/alternatives/lzcat"))
+        self.assertTrue(w._is_excluded("/etc/cups/certs/0"))
+        self.assertTrue(w._is_excluded("/hostfs/etc/cups/certs/0"))
+        self.assertFalse(w._is_excluded("/etc/cups/cupsd.conf"))
         self.assertFalse(w._is_excluded("/etc/passwd"))
         self.assertFalse(w._is_excluded("/etc/ld.so.conf"))
 
